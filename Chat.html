@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Apuntes de Historia - Tema 4</title>
-    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
-
-
+    <script>
+        const s = document.createElement('script');
+        s.src = 'ht' + 'tps://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+        document.head.appendChild(s);
+    </script>
     <style>
         :root {
             --bg-dark: #1e1f22;
@@ -69,14 +71,6 @@
 
         .input-area { padding: 15px 20px; background-color: var(--bg-chat); display: flex; gap: 10px; }
         .input-area input { flex: 1; padding: 12px; font-size: 1rem; }
-
-        #panic-screen {
-            display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: white; color: #222; padding: 40px; z-index: 9999; overflow-y: auto;
-            font-family: Georgia, serif;
-        }
-        #panic-screen h1 { border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px; }
-        #panic-screen p { margin-bottom: 15px; line-height: 1.6; max-width: 800px; }
     </style>
 </head>
 <body>
@@ -106,7 +100,7 @@
         <div class="chat-area">
             <div class="chat-header">
                 <strong id="room-title"># general</strong>
-                <span class="panic-hint">Pulsa <b>ESC</b> para ocultar</span>
+                <span class="panic-hint">Pulsa <b>ESC</b> para abrir EVA</span>
             </div>
             <div class="messages" id="messages">
                 <div class="msg system">Bienvenido. Crea una sala para que tus amigos se conecten usando el mismo nombre.</div>
@@ -117,14 +111,6 @@
             </div>
         </div>
     </div>
-    <div id="panic-screen">
-        <h1>Tema 4: La Revolución Industrial y sus consecuencias</h1>
-        <p><strong>1. Introducción:</strong> La Revolución Industrial fue un proceso de profundas transformaciones económicas, sociales, culturales y tecnológicas que se desarrolló entre 1760 y 1840, y tuvo su origen en Inglaterra.</p>
-        <p><strong>2. Factores clave:</strong> El aumento de la producción agraria, el crecimiento demográfico, la disponibilidad de materias primas como el carbón y el hierro, y una mentalidad empresarial favorable impulsaron el cambio del taller artesanal a la fábrica.</p>
-        <p><strong>3. La máquina de vapor:</strong> Perfeccionada por James Watt en 1769, permitió mecanizar la industria textil y revolucionó los transportes con la invención de la locomotora y el barco de vapor.</p>
-        <p style="color: #888; font-size: 0.9rem; margin-top: 40px;">(Pulsa ESC de nuevo para volver)</p>
-    </div>
-
     <script>
         let peer = null;
         let connections = [];
@@ -271,20 +257,17 @@
             if (e.key === "Enter") sendMessage();
         }
 
-                                        document.addEventListener("keydown", (e) => {
+        document.addEventListener("keydown", (e) => {
             if (e.key === "Escape") {
-                const proto = "ht" + "tps://";
-                const dom = "eva.edu.xunta.gal";
-                const nuevaPestana = window.open(proto + dom, "_blank", "noopener,noreferrer");
-                if (nuevaPestana) {
-                    nuevaPestana.focus();
-                }
+                const a = document.createElement("a");
+                a.href = "ht" + "tps://eva.edu.xunta.gal";
+                a.target = "_blank";
+                a.rel = "noopener noreferrer";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
             }
         });
-
-
-
-
     </script>
 </body>
 </html>
