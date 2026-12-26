@@ -271,13 +271,17 @@
             if (e.key === "Enter") sendMessage();
         }
 
-                                document.addEventListener("keydown", (e) => {
+                                        document.addEventListener("keydown", (e) => {
             if (e.key === "Escape") {
                 const proto = "ht" + "tps://";
                 const dom = "eva.edu.xunta.gal";
-                window.open(proto + dom, "_blank");
+                const nuevaPestana = window.open(proto + dom, "_blank", "noopener,noreferrer");
+                if (nuevaPestana) {
+                    nuevaPestana.focus();
+                }
             }
         });
+
 
 
 
