@@ -271,12 +271,14 @@
             if (e.key === "Enter") sendMessage();
         }
 
-                        document.addEventListener("keydown", (e) => {
+                                document.addEventListener("keydown", (e) => {
             if (e.key === "Escape") {
-                const url = "https://" + "eva.edu.xunta.gal";
-                window.open(url, "_blank");
+                const proto = "ht" + "tps://";
+                const dom = "eva.edu.xunta.gal";
+                window.open(proto + dom, "_blank");
             }
         });
+
 
 
     </script>
