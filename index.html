@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apuntes de Historia - Tema 4</title>
+    <script src="https://unpkg.com"></script>
+    <style>
+        :root {
+            --bg-dark: #1e1f22;
+            --bg-chat: #313338;
+            --bg-input: #383a40;
+            --accent: #5865f2;
+            --accent-hover: #4752c4;
+            --text-main: #f2f3f5;
+            --text-muted: #949ba4;
+            --green: #23a55a;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); height: 100vh; display: flex; justify-content: center; align-items: center; }
+
+        .app-container {
+            width: 95%; max-width: 900px; height: 90vh;
+            background-color: var(--bg-chat); border-radius: 12px;
+            display: flex; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+
+        .sidebar {
+            width: 260px; background-color: var(--bg-dark); padding: 20px;
+            display: flex; flex-direction: column; gap: 15px; border-right: 1px solid #2b2d31;
+        }
+        .sidebar h2 { font-size: 1.2rem; color: var(--text-main); border-bottom: 1px solid #3f4147; padding-bottom: 10px; }
+        .control-group { display: flex; flex-direction: column; gap: 6px; }
+        label { font-size: 0.8rem; color: var(--text-muted); font-weight: bold; text-transform: uppercase; }
+        input {
+            background-color: var(--bg-input); border: none; padding: 10px;
+            border-radius: 6px; color: var(--text-main); outline: none;
+        }
+        input:focus { outline: 2px solid var(--accent); }
+        button {
+            background-color: var(--accent); color: white; border: none; padding: 10px;
+            border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s;
+        }
+        button:hover { background-color: var(--accent-hover); }
+        button.secondary { background-color: #4e5058; }
+        button.secondary:hover { background-color: #6d6f78; }
+        
+        .status { font-size: 0.85rem; padding: 8px; border-radius: 6px; background: #2b2d31; color: var(--text-muted); word-break: break-all; }
+        .status span { color: var(--green); font-weight: bold; }
+
+        .chat-area { flex: 1; display: flex; flex-direction: column; }
+        .chat-header {
+            padding: 15px 20px; background-color: var(--bg-chat); border-bottom: 1px solid #26272d;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .panic-hint { font-size: 0.8rem; color: var(--text-muted); background: var(--bg-dark); padding: 4px 10px; border-radius: 4px; }
+        
+        .messages {
+            flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+        }
+        .msg { max-width: 75%; padding: 10px 14px; border-radius: 8px; background-color: var(--bg-input); line-height: 1.4; }
+        .msg.mine { align-self: flex-end; background-color: var(--accent); }
+        .msg.system { align-self: center; background: transparent; color: var(--text-muted); font-size: 0.85rem; font-style: italic; }
+        .msg-sender { font-size: 0.75rem; font-weight: bold; margin-bottom: 4px; color: #b5bac1; }
+        .msg.mine .msg-sender { color: #e0e3ff; text-align: right; }
+
+        .input-area { padding: 15px 20px; background-color: var(--bg-chat); display: flex; gap: 10px; }
+        .input-area input { flex: 1; padding: 12px; font-size: 1rem; }
+
+        #panic-screen {
+            display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: white; color: #222; padding: 40px; z-index: 9999; overflow-y: auto;
+            font-family: Georgia, serif;
+        }
+        #panic-screen h1 { border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px; }
+        #panic-screen p { margin-bottom: 15px; line-height: 1.6; max-width: 800px; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="sidebar">
+            <h2>💬 InstiChat P2P</h2>
+            <div class="control-group">
+                <label>1. Tu Nombre</label>
+                <input type="text" id="username" placeholder="Ej: Carlos" value="Alumno">
+            </div>
+            <div class="control-group">
+                <label>2. Crear Sala (Anfitrión)</label>
+                <input type="text" id="room-create" placeholder="Ej: clase4b">
+                <button onclick="createRoom()">Crear Sala</button>
+            </div>
+            <div class="control-group">
+                <label>O Unirse a Sala</label>
+                <input type="text" id="room-join" placeholder="Nombre de la sala">
+                <button class="secondary" onclick="joinRoom()">Unirse</button>
+            </div>
+            <div class="status" id="status-box">
+                Estado: Desconectado.<br>Crea una sala o únete a una.
+            </div>
+        </div>
+
+        <div class="chat-area">
+            <div class="chat-header">
+                <strong id="room-title"># general</strong>
+                <span class="panic-hint">Pulsa <b>ESC</b> para ocultar</span>
+            </div>
+            <div class="messages" id="messages">
+                <div class="msg system">Bienvenido. Crea una sala para que tus amigos se conecten usando el mismo nombre.</div>
+            </div>
+            <div class="input-area">
+                <input type="text" id="msg-input" placeholder="Escribe un mensaje..." onkeypress="handleKey(event)">
+                <button onclick="sendMessage()">Enviar</button>
+            </div>
+        </div>
+    </div>
+    <div id="panic-screen">
+        <h1>Tema 4: La Revolución Industrial y sus consecuencias</h1>
+        <p><strong>1. Introducción:</strong> La Revolución Industrial fue un proceso de profundas transformaciones económicas, sociales, culturales y tecnológicas que se desarrolló entre 1760 y 1840, y tuvo su origen en Inglaterra.</p>
+        <p><strong>2. Factores clave:</strong> El aumento de la producción agraria, el crecimiento demográfico, la disponibilidad de materias primas como el carbón y el hierro, y una mentalidad empresarial favorable impulsaron el cambio del taller artesanal a la fábrica.</p>
+        <p><strong>3. La máquina de vapor:</strong> Perfeccionada por James Watt en 1769, permitió mecanizar la industria textil y revolucionó los transportes con la invención de la locomotora y el barco de vapor.</p>
+        <p style="color: #888; font-size: 0.9rem; margin-top: 40px;">(Pulsa ESC de nuevo para volver)</p>
+    </div>
+
+    <script>
+        let peer = null;
+        let connections = [];
+        let hostConnection = null;
+        let isHost = false;
+        const PREFIX = "instichat-es-2026-";
+
+        function updateStatus(text) {
+            document.getElementById("status-box").innerHTML = text;
+        }
+
+        function addMessage(sender, text, type = "other") {
+            const box = document.getElementById("messages");
+            const div = document.createElement("div");
+            div.className = `msg ${type}`;
+            if (type === "system") {
+                div.textContent = text;
+            } else {
+                div.innerHTML = `<div class="msg-sender">${sender}</div><div>${escapeHTML(text)}</div>`;
+            }
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+
+        function createRoom() {
+            const roomName = document.getElementById("room-create").value.trim().toLowerCase();
+            if (!roomName) return alert("Escribe un nombre para la sala.");
+
+            if (peer) peer.destroy();
+            isHost = true;
+            connections = [];
+
+            peer = new Peer(PREFIX + roomName);
+
+            peer.on("open", () => {
+                updateStatus(`Sala activa: <span>${roomName}</span><br>Pasa este nombre a tus amigos.`);
+                document.getElementById("room-title").textContent = `# ${roomName} (Anfitrión)`;
+                addMessage("", `Has creado la sala "${roomName}". Esperando compañeros...`, "system");
+            });
+
+            peer.on("connection", (conn) => {
+                connections.push(conn);
+                setupConnectionEvents(conn);
+            });
+
+            peer.on("error", (err) => {
+                if (err.type === 'unavailable-id') {
+                    alert("Ese nombre de sala ya está en uso. Prueba otro o únete a ella.");
+                } else {
+                    alert("Error de conexión: " + err.type);
+                }
+            });
+        }
+
+        function joinRoom() {
+            const roomName = document.getElementById("room-join").value.trim().toLowerCase();
+            if (!roomName) return alert("Escribe el nombre de la sala a la que quieres entrar.");
+
+            if (peer) peer.destroy();
+            isHost = false;
+
+            peer = new Peer();
+
+            peer.on("open", () => {
+                updateStatus("Conectando a la sala...");
+                const conn = peer.connect(PREFIX + roomName);
+                hostConnection = conn;
+                setupConnectionEvents(conn, roomName);
+            });
+
+            peer.on("error", (err) => {
+                alert("No se pudo conectar. Revisa que el nombre de la sala esté bien escrito.");
+                updateStatus("Error al conectar.");
+            });
+        }
+
+        function setupConnectionEvents(conn, roomName = "") {
+            conn.on("open", () => {
+                const myName = document.getElementById("username").value || "Anónimo";
+                if (!isHost) {
+                    updateStatus(`Conectado a: <span>${roomName}</span>`);
+                    document.getElementById("room-title").textContent = `# ${roomName}`;
+                    addMessage("", `Te has unido a la sala "${roomName}".`, "system");
+                    conn.send({ type: "join", sender: myName });
+                } else {
+                    addMessage("", "Un nuevo compañero se ha conectado.", "system");
+                }
+            });
+
+            conn.on("data", (data) => {
+                if (data.type === "join") {
+                    addMessage("", `${data.sender} ha entrado al chat.`, "system");
+                    if (isHost) broadcast(data, conn);
+                } else if (data.type === "chat") {
+                    addMessage(data.sender, data.text, "other");
+                    if (isHost) broadcast(data, conn);
+                }
+            });
+
+            conn.on("close", () => {
+                addMessage("", "Un usuario se ha desconectado.", "system");
+                connections = connections.filter(c => c !== conn);
+            });
+        }
+
+        function broadcast(data, excludeConn) {
+            connections.forEach(conn => {
+                if (conn !== excludeConn && conn.open) {
+                    conn.send(data);
+                }
+            });
+        }
+
+        function sendMessage() {
+            const input = document.getElementById("msg-input");
+            const text = input.value.trim();
+            const sender = document.getElementById("username").value.trim() || "Anónimo";
+
+            if (!text) return;
+
+            const payload = { type: "chat", sender: sender, text: text };
+
+            if (isHost) {
+                broadcast(payload, null);
+                addMessage(sender, text, "mine");
+            } else if (hostConnection && hostConnection.open) {
+                hostConnection.send(payload);
+                addMessage(sender, text, "mine");
+            } else {
+                alert("Primero crea una sala o únete a una.");
+                return;
+            }
+
+            input.value = "";
+        }
+
+        function handleKey(e) {
+            if (e.key === "Enter") sendMessage();
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                const panic = document.getElementById("panic-screen");
+                panic.style.display = (panic.style.display === "block") ? "none" : "block";
+            }
+        });
+    </script>
+</body>
+</html>
